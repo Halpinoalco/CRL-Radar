@@ -1,3 +1,15 @@
+# CRL Radar — Wraith ARS 2X community fork
+
+Based on [WolfKnight's original Wraith ARS 2X](https://github.com/WolfKnight98/wk_wars2x). Full credit for the radar, plate reader, interface and original implementation belongs to WolfKnight and the original contributors. The original MIT copyright and licence are retained.
+
+Crossroads Legacy RP maintains this lightly modified fork for its own FiveM community, with security hardening and preservation of compatibility with existing radar integrations. Crossroads uses Qbox, PS-MDT, PS-Dispatch and a separate ALPR BOLO bridge; those external integrations are not bundled in this repository.
+
+## Security candidate
+
+Radar display values are rendered as text rather than HTML. This is a candidate remediation, not a Cfx-certified release. Existing resource name and configuration should be retained. Do not overwrite a customised config.lua when upgrading. Runtime regression and security validation remain required.
+
+---
+
 # Wraith ARS 2X
 The **Wraith ARS 2X** (Wraith Advanced Radar System) is a realistic police radar that takes heavy inspiration from the real Stalker DSR 2X radar system. It includes a plethora of features from the DSR 2X such as the new operator menu, to improve the realism and experience whilst using the newest instalment from the collection of Wraith radar systems. Previously with WraithRS, vehicle speeds were only displayed in the target window, with no priority to certain vehicles (such as large and slower vehicles, or smaller and faster vehicles). The Wraith ARS 2X tracks both large and faster, smaller targets and displays the speeds of both in the target windows, meaning the radar can track 4 different speeds with both antennas turned on and transmitting. Alongside the new radar system is also a plate reader that scans in front and behind the patrol vehicle, a BOLO plate can also be set, but developers can also hook into the scanner to link it into other resources. 
 

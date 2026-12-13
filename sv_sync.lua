@@ -33,28 +33,46 @@
 --[[----------------------------------------------------------------------------------
 	Sync server events
 ----------------------------------------------------------------------------------]]--
+-- Crossroads: relay only between the driver and front passenger of the same vehicle.
+-- Never trust a client-supplied target or permit a broadcast target.
+local function validSyncPeer(src, target)
+    if type(target) ~= 'number' or target % 1 ~= 0 or target <= 0 or src == target then return false end
+    local a, b = GetPlayerPed(src), GetPlayerPed(target)
+    if a == 0 or b == 0 then return false end
+    if GetPlayerRoutingBucket(src) ~= GetPlayerRoutingBucket(target) then return false end
+    local vehicle = GetVehiclePedIsIn(a, false)
+    if vehicle == 0 or vehicle ~= GetVehiclePedIsIn(b, false) then return false end
+    local driver, passenger = GetPedInVehicleSeat(vehicle, -1), GetPedInVehicleSeat(vehicle, 0)
+    return (a == driver and b == passenger) or (b == driver and a == passenger)
+end
+
 RegisterNetEvent( "wk_wars2x_sync:sendPowerState" )
 AddEventHandler( "wk_wars2x_sync:sendPowerState", function( target, state )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receivePowerState", target, state )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendAntennaPowerState" )
 AddEventHandler( "wk_wars2x_sync:sendAntennaPowerState", function( target, state, ant )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveAntennaPowerState", target, state, ant )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendAntennaMode" )
 AddEventHandler( "wk_wars2x_sync:sendAntennaMode", function( target, ant, mode )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveAntennaMode", target, ant, mode )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendLockAntennaSpeed" )
 AddEventHandler( "wk_wars2x_sync:sendLockAntennaSpeed", function( target, ant, data )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveLockAntennaSpeed", target, ant, data )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendLockCameraPlate" )
 AddEventHandler( "wk_wars2x_sync:sendLockCameraPlate", function( target, cam, data )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveLockCameraPlate", target, cam, data )
 end )
 
@@ -64,15 +82,18 @@ end )
 ----------------------------------------------------------------------------------]]--
 RegisterNetEvent( "wk_wars2x_sync:requestRadarData" )
 AddEventHandler( "wk_wars2x_sync:requestRadarData", function( target )
+	if not validSyncPeer(source, target) then return end
 	TriggerClientEvent( "wk_wars2x_sync:getRadarDataFromDriver", target, source )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendRadarDataForPassenger" )
 AddEventHandler( "wk_wars2x_sync:sendRadarDataForPassenger", function( playerFor, data )
+	if not validSyncPeer(source, playerFor) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveRadarData", playerFor, data )
 end )
 
 RegisterNetEvent( "wk_wars2x_sync:sendUpdatedOMData" )
 AddEventHandler( "wk_wars2x_sync:sendUpdatedOMData", function( playerFor, data )
+	if not validSyncPeer(source, playerFor) then return end
 	TriggerClientEvent( "wk_wars2x_sync:receiveUpdatedOMData", playerFor, data )
 end )

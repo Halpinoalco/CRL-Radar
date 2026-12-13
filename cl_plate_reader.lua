@@ -265,6 +265,11 @@ function READER:Main()
 					-- Get the licence plate index from the vehicle
 					local index = GetVehicleNumberPlateTextIndex( veh )
 
+                    -- Crossroads: remember the physical scanned vehicle so /trafficstop
+                    -- uses a real recent target, not a stale display string.
+                    self.vars.cams[cam].vehicle = veh
+                    self.vars.cams[cam].lastSeen = GetGameTimer()
+
 					-- Only update the stored plate if it's different, otherwise we'd keep sending a NUI message to update the displayed
 					-- plate and image even though they're the same
 					if ( self:GetPlate( cam ) ~= plate ) then
@@ -295,6 +300,36 @@ function READER:Main()
 		end
 	end
 end
+
+
+-- Crossroads: short-lived front/rear target exports for PS-MDT /trafficstop.
+-- Wraith v1.3.1 has GetPlate(cam) internally, but NO GetFrontPlate export.
+local function exportScannedPlate(cam)
+    if cam ~= 'front' and cam ~= 'rear' then return nil end
+    if not PLY:CanViewRadar() or not READER:CanPerformMainTask() then return nil end
+    local packet = READER.vars.cams[cam]
+    if not packet or type(packet.plate) ~= 'string' or packet.plate == '' then return nil end
+    if not packet.lastSeen or (GetGameTimer() - packet.lastSeen) > 4000 then return nil end
+    local veh = packet.vehicle
+    if not veh or not DoesEntityExist(veh) then return nil end
+    if GetVehicleNumberPlateText(veh) ~= packet.plate then return nil end
+    if #(GetEntityCoords(PLY.veh) - GetEntityCoords(veh)) > 65.0 then return nil end
+    return { veh = veh, plate = packet.plate, index = packet.index, cam = cam }
+end
+exports('GetFrontPlate', function() return exportScannedPlate('front') end)
+exports('GetRearPlate', function() return exportScannedPlate('rear') end)
+
+-- Do NOT use wk:togglePlateLock as an automatic "set locked" operation:
+-- it toggles, so a manually locked plate would be silently UNLOCKED.
+RegisterNetEvent('crossroads:wraith:lockFlaggedPlate', function(cam, plate)
+    if cam ~= 'front' and cam ~= 'rear' or type(plate) ~= 'string' then return end
+    local current = READER:GetPlate(cam)
+    if type(current) ~= 'string' or current:gsub('%s+', ''):upper() ~= plate:gsub('%s+', ''):upper() then return end
+    if READER:GetCamLocked(cam) then return end
+    if not PLY:CanControlRadar() or not READER:CanPerformMainTask() then return end
+    READER:LockCam(cam, false, true)
+    SYNC:LockReaderCam(cam, READER:GetCameraDataPacket(cam))
+end)
 
 -- Main thread
 Citizen.CreateThread( function()

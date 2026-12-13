@@ -360,6 +360,7 @@ function setAntennaDirs( ant, dir, fastDir )
 // sets the plate lock light for the given plate reader
 function setPlateLock( cam, state, isBolo )
 {
+	if ( cam !== "front" && cam !== "rear" ) return;
 	// Get the plate reader lock object 
 	let obj = elements.plates[cam]; 
 
@@ -384,6 +385,11 @@ function setPlateLock( cam, state, isBolo )
 // Sets the license text and plate image of the given plate reader
 function setPlate( cam, plate, index )
 {
+	if ( cam !== "front" && cam !== "rear" ) return;
+	if ( typeof plate !== "string" ) return;
+	if ( typeof index !== "number" && typeof index !== "string" ) return;
+	if ( !/^[0-5]$/.test( String(index) ) ) return;
+	index = Number(index);
 	// Get the plate items
 	let pl = elements.plates[cam]; 
 
@@ -522,6 +528,7 @@ function radarPower( state, override, fastDisplay )
 // Plays the given audio file name from the audioNames list at the given volume 
 function playAudio( name, vol )
 {
+	if ( !Object.prototype.hasOwnProperty.call(audioNames, name) || typeof vol !== "number" || !Number.isFinite(vol) || vol < 0 || vol > 1 ) return;
 	// Create the new audio object
 	let audio = new Audio( "sounds/" + audioNames[name] );
 	
@@ -558,10 +565,10 @@ function updateDisplays( ps, ants )
 	elements.patrolSpeed.text( ps );
 
 	// Iterate through the antenna data 
-	for ( let ant in ants ) 
+	for ( let ant of ["front", "rear"] )
 	{
 		// Make sure there is actually data for the current antenna data
-		if ( ants[ant] != null ) {
+		if ( ants && Array.isArray(ants[ant]) && ants[ant][0] && ants[ant][1] ) {
 			// Grab the antenna element from the elements table
 			let e = elements.antennas[ant]; 
 
@@ -1087,8 +1094,9 @@ $( document ).contextmenu( function() {
 	at, they are then handled properly via a switch/case that runs the relevant code
 ------------------------------------------------------------------------------------*/
 window.addEventListener( "message", function( event ) {
-	var item = event.data; 
-	var type = event.data._type; 
+	var item = event.data;
+	if ( !item || typeof item !== "object" || typeof item._type !== "string" ) return;
+	var type = item._type; 
 
 	switch ( type ) {
 		// System events 

@@ -36,9 +36,9 @@ game "gta5"
 
 -- Define the resource metadata
 name "Wraith ARS 2X"
-description "Police radar and plate reader system for FiveM"
+description "Wraith ARS 2X by WolfKnight - Crossroads Legacy RP security maintenance fork"
 author "WolfKnight"
-version "1.3.1"
+version "1.3.2"
 
 -- Include the files
 files {

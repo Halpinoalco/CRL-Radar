@@ -1,12 +1,8 @@
-# CRL Radar — Wraith ARS 2X community fork
+# CRL Radar — Crossroads Legacy RP maintenance build 1.3.2
 
-Based on [WolfKnight's original Wraith ARS 2X](https://github.com/WolfKnight98/wk_wars2x). Full credit for the radar, plate reader, interface and original implementation belongs to WolfKnight and the original contributors. The original MIT copyright and licence are retained.
+Based on [Wraith ARS 2X by WolfKnight](https://github.com/WolfKnight98/wk_wars2x). Full credit for the original radar, plate reader, interface and implementation belongs to WolfKnight and original contributors. Original MIT licence retained. Crossroads modifications cover Qbox duty checks, PS-MDT traffic-stop exports, BOLO lock integration and security hardening. The external MDT/ALPR resources are not bundled; this package preserves the existing integration interfaces.
 
-Crossroads Legacy RP maintains this lightly modified fork for its own FiveM community, with security hardening and preservation of compatibility with existing radar integrations. Crossroads uses Qbox, PS-MDT, PS-Dispatch and a separate ALPR BOLO bridge; those external integrations are not bundled in this repository.
-
-## Security candidate
-
-Radar display values are rendered as text rather than HTML. This is a candidate remediation, not a Cfx-certified release. Existing resource name and configuration should be retained. Do not overwrite a customised config.lua when upgrading. Runtime regression and security validation remain required.
+This is an independently versioned Crossroads test build, not an official upstream release or a Cfx-certified fix. Changes: text-only radar rendering, plate camera and image-index checks, NUI input guards, audio allowlist, and server-side same-vehicle driver/passenger relay checks. Keep the folder name `wk_wars2x`. Back up the current folder outside resources, replace it, restart and verify the advisory and in-game operation. Existing configuration and custom client integration files are retained unchanged. Report security issues privately to upstream/Cfx where possible.
 
 ---
 

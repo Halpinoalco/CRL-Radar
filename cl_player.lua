@@ -43,8 +43,39 @@ PLY =
 }
 
 -- Returns if the current vehicle fits the validity requirements for the radar to work
+-- Crossroads: check duty through QBX before displaying/operating Wraith.
+-- This is the local UX check; ps-mdt separately authenticates scan events
+-- server-side, so a client editing this script cannot query criminal records.
+local officerDataExpiry = 0
+local officerDutyCached = false
+local function isCrossroadsOfficerOnDuty()
+    local now = GetGameTimer()
+    if now < officerDataExpiry then return officerDutyCached end
+    officerDataExpiry = now + 2000
+    officerDutyCached = false
+    local ok, data = pcall(function()
+        return exports['qbx_core']:GetPlayerData()
+    end)
+    if not ok or type(data) ~= 'table' then
+        -- QBX compatibility-bridge fallback if the native export differs.
+        ok, data = pcall(function()
+            return exports['qb-core']:GetCoreObject().Functions.GetPlayerData()
+        end)
+    end
+    if not ok or type(data) ~= 'table' or type(data.job) ~= 'table' then
+        return false
+    end
+    local job = data.job
+    local name = job.name
+    officerDutyCached = job.onduty == true and
+        (job.type == 'leo' or name == 'police' or name == 'lspd'
+        or name == 'bcso' or name == 'sahp')
+    return officerDutyCached
+end
+
 function PLY:VehicleStateValid()
-	return DoesEntityExist( self.veh ) and self.veh > 0 and self.vehClassValid
+    return DoesEntityExist(self.veh) and self.veh > 0 and
+        self.vehClassValid and isCrossroadsOfficerOnDuty()
 end
 
 -- Used to check if the player is in a position where the radar should be allowed operation
